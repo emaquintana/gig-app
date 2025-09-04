@@ -1,4 +1,3 @@
-// app/page.tsx
 import Link from "next/link";
 
 export default function Home() {
@@ -17,6 +16,8 @@ export default function Home() {
         </div>
 
         <nav className="hidden md:flex items-center gap-6 text-white/80">
+          <a href="#presentacion" className="hover:text-white transition">Presentación</a>
+          <a href="#productos" className="hover:text-white transition">Productos</a>
           <a href="#beneficios" className="hover:text-white transition">Beneficios</a>
           <a href="#pasos" className="hover:text-white transition">¿Cómo funciona?</a>
           <a href="#redes" className="hover:text-white transition">Redes</a>
@@ -42,7 +43,7 @@ export default function Home() {
             </h1>
             <p className="mt-5 text-white/90 text-lg max-w-xl">
               Armá tu pedido en minutos: cargá escudo, elegí colores, talles y cantidades.
-              Paga la seña online y recibí confirmación instantánea.
+              Pagá la seña online y recibí confirmación instantánea.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
@@ -97,6 +98,135 @@ export default function Home() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* PRESENTACIÓN */}
+      <section id="presentacion" className="mx-auto max-w-7xl px-6 pb-10">
+        <div className="rounded-3xl bg-white/10 ring-1 ring-white/20 backdrop-blur p-6 md:p-8 grid md:grid-cols-3 gap-6 items-center">
+          <div className="md:col-span-2">
+            <h2 className="text-2xl md:text-3xl font-extrabold">Carta de presentación</h2>
+            <p className="text-white/90 mt-3 leading-relaxed">
+              Somos <b>Good Is Good</b>, fabricantes directos de <b>medias deportivas</b>,
+              <b> pantorrilleras</b> y <b>muñequeras</b> con <b>logo tejido</b> (no estampado).
+              Atendemos clubes, gimnasios y equipos en todo el país. Producción rápida
+              (7–10 días hábiles desde la seña), control de calidad y envíos por Andreani.
+            </p>
+            <ul className="mt-4 grid sm:grid-cols-2 gap-3 text-white/90">
+              {[
+                "Diseño personalizado con tu escudo",
+                "Talles 0 al 3 (niños a adulto)",
+                "Precios por docena para volumen",
+                "Atención por WhatsApp con avances",
+              ].map((li) => (
+                <li key={li} className="flex items-center gap-2">
+                  <span className="h-5 w-5 rounded-full bg-yellow-300 text-violet-900 grid place-items-center text-xs font-black">✓</span>
+                  <span>{li}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/crear" className="inline-flex items-center gap-2 bg-white text-violet-700 px-5 py-2.5 rounded-xl font-semibold shadow-lg hover:scale-[1.02] transition">
+                Iniciar pedido ahora
+              </Link>
+              <a href="#productos" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/30 bg-white/10 hover:bg-white/15 transition">Ver productos</a>
+            </div>
+          </div>
+          <div>
+            <div className="rounded-2xl bg-black/20 ring-1 ring-white/20 p-5 h-full">
+              <h3 className="font-bold mb-3">Datos rápidos</h3>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="rounded-xl bg-black/25 p-3">
+                  <p className="text-white/70">Producción</p>
+                  <p className="font-extrabold">7–10 días</p>
+                </div>
+                <div className="rounded-xl bg-black/25 p-3">
+                  <p className="text-white/70">Envíos</p>
+                  <p className="font-extrabold">Andreani</p>
+                </div>
+                <div className="rounded-xl bg-black/25 p-3">
+                  <p className="text-white/70">Calidad</p>
+                  <p className="font-extrabold">Premium</p>
+                </div>
+                <div className="rounded-xl bg-black/25 p-3">
+                  <p className="text-white/70">Pago</p>
+                  <p className="font-extrabold">Seña online</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SHOWCASE PRODUCTOS */}
+      <section id="productos" className="mx-auto max-w-7xl px-6 pb-6">
+        <h2 className="text-2xl md:text-3xl font-extrabold mb-6">Nuestros productos</h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          {[
+            {
+              title: "Pantorrilleras personalizadas",
+              desc: "Doble puño, elástico reforzado y escudo tejido. Ideales para fútbol.",
+              img: "/img/pantorrilleras.png",
+              bullets: ["Logo/escudo tejido", "Colores del club", "Por docena"],
+            },
+            {
+              title: "Medias 3/4 algodón premium",
+              desc: "Confort y resistencia. Línea urbana y deportiva.",
+              img: "/img/medias-34.png",
+              bullets: ["Algodón peinado", "Talles 0–3", "Packs por docena"],
+            },
+            {
+              title: "Medias largas / técnicas",
+              desc: "Tejido técnico para alto rendimiento. Personalizables.",
+              img: "/img/medias-largas.png",
+              bullets: ["Compresión justa", "Talón/puntera reforz.", "Logo visible"],
+            },
+            {
+              title: "Muñequeras personalizadas",
+              desc: "Sets con iniciales o escudo. Tejido, no estampado.",
+              img: "/img/munequeras.png",
+              bullets: ["Tejido jacquard", "Colores combinados", "Pack x 12"],
+            },
+            {
+              title: "Línea Jesús te ama",
+              desc: "Packs con preguntas y respuestas motivadoras (tendencia).",
+              img: "/img/jesus-te-ama.png",
+              bullets: ["6 colores", "Algodón 3/4", "Ideal regalos"],
+            },
+            {
+              title: "Packs club (10+1)",
+              desc: "Promo para clubes: 10 docenas + 1 de regalo para una categoría.",
+              img: "/img/promo-10-1.png",
+              bullets: ["Mejor costo unitario", "Entrega rápida", "Envío bonificado*"]
+            },
+          ].map((p) => (
+            <div key={p.title} className="rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur overflow-hidden shadow-xl flex flex-col">
+              <div className="relative">
+                <img src={p.img} alt={p.title} className="w-full h-48 object-cover" />
+                <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
+              </div>
+              <div className="p-5 flex-1 flex flex-col">
+                <h3 className="text-xl font-bold">{p.title}</h3>
+                <p className="text-white/90 mt-1 flex-1">{p.desc}</p>
+                <ul className="mt-3 text-sm text-white/90 space-y-1">
+                  {p.bullets.map((b) => (
+                    <li key={b} className="flex items-center gap-2">
+                      <span className="h-4 w-4 rounded-full bg-white/20 grid place-items-center text-[10px]">✓</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex items-center gap-3">
+                  <Link href="/crear" className="inline-flex items-center gap-2 bg-white text-violet-700 px-4 py-2 rounded-xl font-semibold shadow-md hover:scale-[1.02] transition">
+                    Crear pedido
+                  </Link>
+                  <a href="#presentacion" className="px-4 py-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/15 transition">Saber más</a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-white/70 mt-3">*Envío bonificado en pedidos grandes según condiciones vigentes.</p>
       </section>
 
       {/* BENEFICIOS */}

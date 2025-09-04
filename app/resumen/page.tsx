@@ -6,6 +6,22 @@ import { supabase } from '@/lib/supabaseClient'
 
 const money = (n:number)=>n.toLocaleString('es-AR',{style:'currency',currency:'ARS'})
 
+// ---- Talles y helpers
+type TalleKey = '0'|'1'|'2'|'3'
+const TALLES: { key:TalleKey; label:string }[] = [
+  { key:'0', label:'TALLE 0 (4-6 años)' },
+  { key:'1', label:'TALLE 1 (7-9 años)' },
+  { key:'2', label:'TALLE 2 (10-15 juvenil)' },
+  { key:'3', label:'TALLE 3 (adulto)' },
+]
+const sum = (obj:Record<TalleKey,number>) => Object.values(obj||{}).reduce((a,b)=>a+Number(b||0),0)
+const safeCant = (obj:any):Record<TalleKey,number> => ({
+  '0': Number(obj?.['0']||0),
+  '1': Number(obj?.['1']||0),
+  '2': Number(obj?.['2']||0),
+  '3': Number(obj?.['3']||0),
+})
+
 export default function Resumen(){
   const router = useRouter()
 
@@ -37,25 +53,50 @@ export default function Resumen(){
     }, 120)
   },[prefId])
 
+  if (!draft) return <div className="p-6 text-sm text-gray-600">No hay resumen. Volvé al formulario.</div>
+
+  // desestructuro datos
+  const enc = draft.encabezado||{}
+  const m=draft.medias||{}, p=draft.pantos||{}, g=draft.mangas||{}
+  const PRE_MEDIA = Number(draft?.precios?.media||0)
+  const PRE_PANTO = Number(draft?.precios?.panto||0)
+  const PRE_MANGA = Number(draft?.precios?.manga||0)
+
+  // cantidades por talle (nuevo esquema)
+  const mCant = safeCant(m?.cantidades)
+  const pCant = safeCant(p?.cantidades)
+  const gCant = safeCant(g?.cantidades)
+
+  // subtotales
+  const subM = sum(mCant)*PRE_MEDIA
+  const subP = sum(pCant)*PRE_PANTO
+  const subG = sum(gCant)*PRE_MANGA
+  const total = Number(draft.totales?.total ?? (subM+subP+subG))
+  const sena = Math.round(total*0.5)
+  const restante = Math.max(0,total-sena)
+
   const guardarPedido = async ()=>{
     if (!draft) return
     try{
       setSaving(true); setErr('')
-      const enc = draft.encabezado||{}
-      const m=draft.medias||{}, p=draft.pantos||{}, g=draft.mangas||{}
-      const total = Number(draft.totales?.total||0)
-      const sena = Math.round(total*0.5)
-      const restante = Math.max(0,total-sena)
-      const totalPrendas = Number(m?.cantidad||0)+Number(p?.cantidad||0)+Number(g?.cantidad||0)
+
+      // totales por prendas (sumo por talle)
+      const totalPrendas =
+        sum(safeCant(m?.cantidades)) +
+        sum(safeCant(p?.cantidades)) +
+        sum(safeCant(g?.cantidades))
 
       const detalle = {
-        encabezado: enc, medias:m, pantos:p, mangas:g,
+        encabezado: enc,
+        medias: m,
+        pantos: p,
+        mangas: g,
         escudo_url: draft.archivos?.escudo_url||null,
         diseno_url: draft.archivos?.diseno_url||null,
         presupuesto:{
-          precio_media:Number(draft.precios?.media||0),
-          precio_panto:Number(draft.precios?.panto||0),
-          precio_manga:Number(draft.precios?.manga||0),
+          precio_media: PRE_MEDIA,
+          precio_panto: PRE_PANTO,
+          precio_manga: PRE_MANGA,
           total, sena, restante
         }
       }
@@ -66,13 +107,12 @@ export default function Resumen(){
       const { error } = await supabase.from('pedidos').insert([{
         tipo:'planilla',
         cantidad: totalPrendas,
-        talle:[m?.talle,p?.talle,g?.talle].filter(Boolean).join(' / '),
-        color:[m?.color,p?.color,g?.color].filter(Boolean).join(' / '),
+        // para compat, si alguien completó 'talle' texto en el form viejo:
+        talle: [m?.talle,p?.talle,g?.talle].filter(Boolean).join(' / '),
+        color: [m?.color,p?.color,g?.color].filter(Boolean).join(' / '),
         frase: enc.club||'',
         prompt,
-        // columnas planas
         total, sena, restante,
-        // JSON completo
         detalle,
         escudo_url: detalle.escudo_url,
         diseno_url: detalle.diseno_url,
@@ -80,35 +120,11 @@ export default function Resumen(){
       }])
       if (error) throw error
 
-      // opcional: notificar a tu bot HTTP si lo usás además del polling
-      // try {
-      //   await fetch('/api/enviar-bot', {
-      //     method:'POST', headers:{'Content-Type':'application/json'},
-      //     body: JSON.stringify({
-      //       numero: '5491172141967',
-      //       mensaje:
-      //         `🧦 NUEVO PEDIDO\n`+
-      //         `Club: ${enc.club||'-'}\n`+
-      //         `Resp: ${enc.nombreApellido||'-'} • DNI ${enc.dni||'-'} • ${enc.email||'-'}\n`+
-      //         `💰 Total: ${money(total)}\n💵 Seña: ${money(sena)}\n🧾 Restante: ${money(restante)}\n`,
-      //       total, sena, restante
-      //     })
-      //   })
-      // } catch {}
-
       sessionStorage.removeItem('pedidoDraft')
       router.push('/')
     }catch{ setErr('No se pudo guardar el pedido.') }
     finally{ setSaving(false) }
   }
-
-  if (!draft) return <div className="p-6 text-sm text-gray-600">No hay resumen. Volvé al formulario.</div>
-
-  const enc = draft.encabezado||{}
-  const m=draft.medias||{}, p=draft.pantos||{}, g=draft.mangas||{}
-  const total = Number(draft.totales?.total||0)
-  const sena = Math.round(total*0.5)
-  const restante = Math.max(0,total-sena)
 
   const abrirPago = async ()=>{
     setErr('')
@@ -122,6 +138,51 @@ export default function Resumen(){
       if (!data?.preference_id) { setErr(data?.detail||'No se pudo iniciar el pago'); return }
       setPrefId(data.preference_id) // dispara modal
     }catch{ setErr('No se pudo iniciar el pago') }
+  }
+
+  // ---- UI auxiliar
+  const TablaProducto = ({
+    titulo, precio, cantidades,
+  }:{
+    titulo:string; precio:number; cantidades:Record<TalleKey,number>
+  })=>{
+    const totU = sum(cantidades)
+    if (!totU) return null
+    return (
+      <div className="rounded-2xl border bg-white/80 shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 bg-gray-50">
+          <h3 className="text-sm font-bold text-gray-800">{titulo}</h3>
+          <div className="text-xs text-gray-600">Precio unitario: <b>{money(precio)}</b></div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="bg-white text-left text-[12px] text-gray-500">
+                <th className="px-4 py-2">Talle</th>
+                <th className="px-4 py-2">Unidades</th>
+                <th className="px-4 py-2 text-right">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {TALLES.map(t => (
+                <tr key={t.key}>
+                  <td className="px-4 py-2 text-gray-700">{t.label}</td>
+                  <td className="px-4 py-2">{cantidades[t.key]||0}</td>
+                  <td className="px-4 py-2 text-right">{money((cantidades[t.key]||0)*precio)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="bg-gray-50 font-semibold">
+                <td className="px-4 py-2">Total</td>
+                <td className="px-4 py-2">{totU}</td>
+                <td className="px-4 py-2 text-right">{money(totU*precio)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -145,28 +206,13 @@ export default function Resumen(){
             </div>
           </div>
 
-          {/* Productos */}
+          {/* Productos por talles */}
           <div className="rounded-xl border bg-white p-4 mb-4">
             <h3 className="text-sm font-bold mb-3">Productos</h3>
-            <div className="grid md:grid-cols-3 gap-3 text-sm">
-              <div className="rounded-lg border p-3">
-                <div className="font-semibold">Medias</div>
-                <div>Cant: {m.cantidad||0}</div>
-                <div>Talle: {m.talle||'-'}</div>
-                <div>Color: {m.color||'-'}</div>
-              </div>
-              <div className="rounded-lg border p-3">
-                <div className="font-semibold">Pantos</div>
-                <div>Cant: {p.cantidad||0}</div>
-                <div>Talle: {p.talle||'-'}</div>
-                <div>Color: {p.color||'-'}</div>
-              </div>
-              <div className="rounded-lg border p-3">
-                <div className="font-semibold">Mangas</div>
-                <div>Cant: {g.cantidad||0}</div>
-                <div>Talle: {g.talle||'-'}</div>
-                <div>Color: {g.color||'-'}</div>
-              </div>
+            <div className="grid gap-4">
+              <TablaProducto titulo="Medias" precio={PRE_MEDIA} cantidades={mCant} />
+              <TablaProducto titulo="Pantorrilleras" precio={PRE_PANTO} cantidades={pCant} />
+              <TablaProducto titulo="Mangas" precio={PRE_MANGA} cantidades={gCant} />
             </div>
           </div>
 
@@ -190,7 +236,6 @@ export default function Resumen(){
               </div>
             </div>
           )}
-
 
           {/* Totales */}
           <div className="rounded-2xl border p-4 bg-white mb-4">
