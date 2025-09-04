@@ -347,13 +347,7 @@ export default function Crear() {
                 >
                   Subir archivo
                 </button>
-                <button
-                  type="button"
-                  onClick={()=>setEscudoTab('gallery')}
-                  className={`px-3 py-1.5 text-xs rounded-full border ${escudoTab==='gallery'?'bg-purple-600 text-white border-purple-600':'bg-white text-gray-700 border-gray-200'}`}
-                >
-                  Elegir de galería
-                </button>
+              
                 {escudoUrl && (
                   <button
                     type="button"
@@ -384,32 +378,7 @@ export default function Crear() {
                 </div>
               )}
 
-              {/* Galería fija */}
-              {escudoTab==='gallery' && (
-                <div>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {GALERIA_PRESET.map(item=>(
-                      <button
-                        key={item.name}
-                        type="button"
-                        onClick={()=>setEscudoUrl(item.url)}
-                        className={`border rounded-xl p-2 hover:shadow-sm transition text-left ${escudoUrl===item.url ? 'border-purple-600 ring-2 ring-purple-200' : 'border-gray-200'}`}
-                        title={item.name}
-                      >
-                        <img src={item.url} alt={item.name} className="h-28 w-full object-cover rounded-lg" />
-                        <div className="mt-1 text-[11px] text-gray-600 truncate">{item.name}</div>
-                        {escudoUrl===item.url && <div className="mt-1 text-[11px] font-semibold text-purple-700">Seleccionado</div>}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-3">
-                    <Label>Vista rápida</Label>
-                    <div className="mt-2 h-28 rounded-xl border border-dashed border-gray-300 flex items-center justify-center bg-white">
-                      {escudoUrl ? <img src={escudoUrl} alt="Escudo seleccionado" className="h-full object-contain p-2"/> : <span className="text-xs text-gray-400">Sin selección</span>}
-                    </div>
-                  </div>
-                </div>
-              )}
+              
             </Box>
 
             {/* DISEÑO con subir/galería */}
